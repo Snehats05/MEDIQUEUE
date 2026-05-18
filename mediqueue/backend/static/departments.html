@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departments | MediQueue</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* 1. Core Styles */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { 
+            background: #eef2ff; /* Light Navy Theme */
+            color: #000080; 
+            min-height: 100vh;
+        }
+
+        /* 2. Scroll-Hiding Navbar */
+        .top-nav {
+            padding: 15px 7%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #dbeafe;
+            transition: top 0.4s ease;
+        }
+
+        .back-btn { text-decoration: none; color: #000080; font-weight: 700; font-size: 14px; }
+
+        /* 3. Main Container */
+        .main-container {
+            max-width: 850px;
+            margin: 110px auto 60px;
+            padding: 0 20px;
+        }
+
+        /* 4. Vertical Department Boxes */
+        .dept-card {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 128, 0.04);
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        /* Mouse Enter Effect */
+        .dept-card:hover {
+            transform: scale(1.02);
+            border-color: #1d77cd;
+            box-shadow: 0 10px 20px rgba(0, 0, 128, 0.08);
+        }
+
+        .dept-header {
+            padding: 20px 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center; /* Vertical centering for horizontal layout */
+            gap: 20px;
+        }
+
+        /* Icon Circle */
+        .dept-icon {
+            font-size: 24px;
+            background: #f0f7ff;
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+
+        .dept-card:hover .dept-icon {
+            background: #000080;
+            color: white;
+        }
+
+        /* Horizontal Text Layout */
+        .dept-info-text {
+            flex-grow: 1;
+        }
+
+        .dept-info-text h3 {
+            font-size: 18px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dept-info-text p {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .arrow { font-size: 12px; color: #1d77cd; transition: 0.3s; }
+
+        /* 5. Dropdown List */
+        .doc-list {
+            display: none;
+            padding: 0 25px 25px 25px;
+            background: #fcfdfe;
+            border-top: 1px solid #f1f5f9;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .doc-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            border-left: 5px solid #1d77cd;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        /* 6. Book Now Button */
+.book-btn {
+    width: 100%;
+    background: #1d77cd; /* Original Blue */
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    margin-top: 15px;
+    cursor: pointer;
+    /* This makes the color change smooth */
+    transition: all 0.3s ease; 
+}
+
+/* Mouse Enter (Hover) Effect */
+.book-btn:hover {
+    background: #000080; /* Changes to Navy Blue on hover */
+    box-shadow: 0 5px 15px rgba(29, 119, 205, 0.3); /* Adds a subtle glow */
+    transform: translateY(-2px); /* Lifts the button slightly */
+}
+
+/* Optional: Click effect */
+.book-btn:active {
+    transform: translateY(0);
+}
+
+        /* Logic Classes */
+        .active-card .doc-list { display: block; }
+        .active-card .arrow { transform: rotate(180deg); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav" id="navbar">
+        <a href="dashboard.html" class="back-btn">← BACK</a>
+        <div style="font-weight: 800; font-size: 15px; letter-spacing: 1px;">DEPARTMENTS</div>
+        <div style="width: 60px;"></div>
+    </nav>
+
+    <div class="main-container" id="deptContainer">
+        </div>
+
+    <script>
+        let openDept = null;
+        let lastDataStr = "";
+        let lastScrollTop = 0;
+
+        // Navbar Scroll Logic
+        window.onscroll = function() {
+            let currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+            const navbar = document.getElementById('navbar');
+            if (currentScroll > lastScrollTop && currentScroll > 80) {
+                navbar.style.top = "-80px";
+            } else {
+                navbar.style.top = "0";
+            }
+            lastScrollTop = currentScroll <= 0 ? 0 : currentScroll;
+        };
+
+        // Matching Symbols Logic
+        function getDeptSymbol(name) {
+            const n = name.toLowerCase();
+            if (n.includes("cardio")) return "❤️";
+            if (n.includes("dental") || n.includes("ortho")) return "🦷";
+            if (n.includes("pediatric")) return "👶";
+            if (n.includes("neuro")) return "🧠";
+            if (n.includes("derma")) return "✨";
+            if (n.includes("eye") || n.includes("opthal")) return "👁️";
+            if (n.includes("ent")) return "👂";
+            return "🏥"; // Default
+        }
+
+        async function refreshData() {
+            try {
+                const response = await fetch("http://127.0.0.1:5055/get_departments");
+                const data = await response.json();
+                
+                const currentStr = JSON.stringify(data) + openDept;
+                if (currentStr !== lastDataStr) {
+                    renderUI(data);
+                    lastDataStr = currentStr;
+                }
+            } catch (e) { console.log("Fetch error", e); }
+        }
+
+        function renderUI(data) {
+            const container = document.getElementById("deptContainer");
+            container.innerHTML = "";
+
+            Object.keys(data).forEach(deptName => {
+                const isActive = (openDept === deptName);
+                const card = document.createElement("div");
+                card.className = `dept-card ${isActive ? 'active-card' : ''}`;
+
+                card.innerHTML = `
+                    <div class="dept-header" onclick="toggleDept('${deptName}')">
+                        <div class="dept-icon">${getDeptSymbol(deptName)}</div>
+                        <div class="dept-info-text">
+                            <h3>${deptName}</h3>
+                            <p>${data[deptName].length} Specialists Available</p>
+                        </div>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="doc-list">
+                        ${data[deptName].map(doc => `
+                            <div class="doc-item">
+                                <strong style="font-size:16px;">${doc.name}</strong>
+                                <div style="font-size:13px; color:#64748b; margin-top:5px;">
+                                    🗓️ ${doc.days}<br>
+                                    ⏰ ${doc.time}
+                                </div>
+                                <button class="book-btn" onclick="book('${deptName}', '${doc.name}')">Book Now</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleDept(name) {
+            openDept = (openDept === name) ? null : name;
+            refreshData();
+        }
+
+       function book(dept, doc) {
+    localStorage.setItem("selectedDeptBooking", JSON.stringify({
+        department: dept,
+        doctor: doc
+    }));
+    window.location.href = "booking.html";
+}
+
+        refreshData();
+        setInterval(refreshData, 4000);
+    </script>
+</body>
+</html>

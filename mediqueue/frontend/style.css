@@ -1,0 +1,709 @@
+ * {
+
+    margin: 0;
+
+    padding: 0;
+
+    box-sizing: border-box;
+
+    font-family: Poppins, sans-serif;
+
+}
+
+
+
+body {
+
+    background: #0e2c57;
+
+}
+
+
+
+.container {
+
+    display: flex;
+
+    height: 100vh;
+
+}
+
+
+
+/* ---------------- LEFT SIDE ---------------- */
+
+.left {
+
+    flex: 1;
+
+    background: linear-gradient(to bottom right, #092d4e, #74b9f3);
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 40px;
+
+    color: rgb(26, 12, 74);
+
+}
+
+
+
+.main-title {
+
+    font-size: 65px;
+
+    font-weight: 900;
+
+    letter-spacing: 2px;
+
+}
+
+
+
+.subtitle {
+
+    margin-top: 12px;
+
+    font-size: 18px;
+
+    max-width: 360px;
+
+}
+
+
+
+/* ---------------- RIGHT SIDE WITH CROPPED IMAGE ---------------- */
+
+.right {
+
+    flex: 1;
+
+    position: relative;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    overflow: hidden;
+
+}
+
+
+
+/* Faded, cropped, zoomed image */
+
+.bg-fade {
+
+    position: absolute;
+
+    width: 100%;
+
+    height: 100%;
+
+    background: url("background.webp") no-repeat center center;
+
+    background-size: 180%;  /* crop + zoom */
+
+    opacity: 0.15;          /* very light fade */
+
+    filter: blur(2px);      /* shadow look */
+
+}
+
+
+
+/* ---------------- FORM BOX ---------------- */
+
+.form-box {
+
+    width: 350px;
+
+    z-index: 5;
+
+    background: rgba(25, 20, 87, 0.85);
+
+    padding: 30px;
+
+    border-radius: 14px;
+
+    box-shadow: 0px 10px 28px rgba(0,0,0,0.15);
+
+    backdrop-filter: blur(6px);
+
+}
+
+
+
+form input {
+
+    width: 100%;
+
+    padding: 12px;
+
+    margin: 10px 0;
+
+    border-radius: 6px;
+
+    border: 1px solid #aaa;
+
+}
+
+
+
+button {
+
+    width: 100%;
+
+    padding: 12px;
+
+    background: #113658;
+
+    color: rgb(9, 16, 70);
+
+    border: none;
+
+    font-size: 16px;
+
+    border-radius: 6px;
+
+    cursor: pointer;
+
+}
+
+
+
+button:hover {
+
+    background: #0e3150;
+
+}
+
+
+
+.switch {
+
+    color: #0b2945;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+}
+
+body {
+
+    margin:0;
+
+    font-family:Poppins;
+
+    background:url("welcome-bg.jpg") no-repeat center/cover fixed;
+
+    color:white;
+
+}
+
+
+
+/* Navbar */
+
+.navbar{
+
+    position:fixed;
+
+    top:0;
+
+    width:100%;
+
+    padding:15px 30px;
+
+    background:rgba(0,0,0,0.45);
+
+    backdrop-filter:blur(4px);
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+}
+
+
+
+.back{
+
+    color:#ffd1d1;
+
+    text-decoration:none;
+
+}
+
+
+
+/* Departments */
+
+.dept-container{
+
+    padding-top:100px;
+
+    text-align:center;
+
+}
+
+
+
+.dept-list{
+
+    width:80%;
+
+    margin:auto;
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:20px;
+
+    justify-content:center;
+
+}
+
+
+
+.dept-box{
+
+    width:260px;
+
+    padding:25px;
+
+    background:rgba(255,255,255,0.15);
+
+    backdrop-filter:blur(5px);
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    font-size:20px;
+
+}
+
+
+
+/* Doctors */
+
+.doctor-container{
+
+    padding-top:100px;
+
+    text-align:center;
+
+}
+
+
+
+.doctor-box{
+
+    width:400px;
+
+    margin:20px auto;
+
+    padding:25px;
+
+    background:rgba(0,0,0,0.45);
+
+    border-radius:12px;
+
+}
+
+
+
+/* Appointment form */
+
+.form-container{
+
+    margin-top:120px;
+
+    width:350px;
+
+    padding:25px;
+
+    background:rgba(0,0,0,0.45);
+
+    margin:auto;
+
+    border-radius:12px;
+
+    text-align:center;
+
+}
+
+
+
+input{
+
+    width:90%;
+
+    margin:10px;
+
+    padding:10px;
+
+    border:none;
+
+    border-radius:8px;
+
+}
+
+
+
+button{
+
+    padding:10px 20px;
+
+    margin-top:10px;
+
+    border:none;
+
+    background:#1d77cd;
+
+    color:white;
+
+    border-radius:8px;
+
+    cursor:pointer;
+
+}
+
+.header {
+
+    width: 100%;
+
+    padding: 15px 0;
+
+    background: rgba(0,0,0,0.5);
+
+    backdrop-filter: blur(5px);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    position: fixed;
+
+    top: 0;
+
+    left: 0;
+
+    z-index: 10;
+
+}
+
+
+
+.nav-left, .nav-right {
+
+    width: 20%;
+
+    padding-left: 20px;
+
+    padding-right: 20px;
+
+}
+
+
+
+.nav-title {
+
+    width: 60%;
+
+    text-align: center;
+
+    font-size: 28px;
+
+    font-weight: bold;
+
+    color: white;
+
+}
+
+
+
+.back-btn {
+
+    background: rgba(255,255,255,0.15);
+
+    border: 1px solid rgba(255,255,255,0.4);
+
+    padding: 8px 16px;
+
+    border-radius: 8px;
+
+    color: white;
+
+    font-size: 17px;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+
+}
+
+.back-btn:hover {
+
+    background: rgba(255,255,255,0.3);
+
+}
+
+
+
+.logout-btn {
+
+    background: rgba(255,60,60,0.7);
+
+    border: none;
+
+    padding: 8px 16px;
+
+    border-radius: 8px;
+
+    color: white;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+
+}
+
+.logout-btn:hover {
+
+    background: red;
+
+}
+
+/* Hide the signup form by default */
+
+#signupForm {
+
+    display: none;
+
+}
+
+
+
+/* Style for the error messages so they stand out */
+
+.error-msg {
+
+    color: #ff4d4d;
+
+    background: rgba(255, 77, 77, 0.1);
+
+    padding: 8px;
+
+    border-radius: 4px;
+
+    margin-bottom: 10px;
+
+    font-size: 13px;
+
+    display: none; /* Hidden until an error occurs */
+
+}
+
+
+
+welcome.css        ---*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins;}
+
+
+
+.welcome-container {
+
+    height: 100vh;
+
+    background: url("welcome-bg.jpg") no-repeat center center/cover;
+
+    background-size: 110%;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    position: relative;
+
+}
+
+
+
+.overlay {
+
+    position: absolute;
+
+    width: 100%;
+
+    height: 100%;
+
+    background: rgba(0,40,80,0.35);
+
+    backdrop-filter: blur(2px);
+
+}
+
+
+
+.content-box {
+
+    position: relative;
+
+    text-align: center;
+
+    color: rgb(34, 34, 108);
+
+}
+
+
+
+.title {
+
+    font-size: 70px;
+
+    font-weight: 900;
+
+    letter-spacing: 3px;
+
+}
+
+
+
+.subtitle {
+
+    font-size: 20px;
+
+    margin-top: 15px;
+
+    line-height: 1.6;
+
+}
+
+
+
+.buttons {
+
+    margin-top: 30px;
+
+}
+
+
+
+.btn, .btn-outline {
+
+    padding: 12px 35px;
+
+    font-size: 18px;
+
+    border-radius: 8px;
+
+    text-decoration: none;
+
+    margin: 10px;
+
+    display: inline-block;
+
+}
+
+
+
+.btn {
+
+    background: #1d77cd;
+
+    color: white;
+
+}
+
+
+
+.btn-outline {
+
+    border: 2px solid white;
+
+    color: white;
+
+}
+
+body {
+
+    margin:0;
+
+    font-family:Poppins;
+
+    background:url("welcome-bg.jpg") no-repeat center/cover;
+
+    color:rgb(30, 20, 74);
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    height:100vh;
+
+}
+
+
+
+.center {
+
+    text-align:center;
+
+}
+
+
+
+/* ZOOM IN TITLE */
+
+.zoom {
+
+    font-size:60px;
+
+    letter-spacing:4px;
+
+    animation: zoomIn 1.8s ease-out forwards;
+
+    opacity:0;
+
+}
+
+
+
+@keyframes zoomIn {
+
+    0% { transform:scale(0.4); opacity:0; }
+
+    60% { transform:scale(1.2); opacity:1; }
+
+    100% { transform:scale(1); opacity:1; }
+
+}
+
+
+
+.subtitle {
+
+    font-size:20px;
+
+    margin-top:10px;
+
+    opacity:0.8;
+
+}

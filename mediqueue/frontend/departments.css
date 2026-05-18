@@ -1,0 +1,163 @@
+/* 1. Imports & Core Styles */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: url("wbg.jpg") no-repeat center/cover fixed;
+    color: navy;
+    overflow-x: hidden; /* Prevents unwanted horizontal scrolling */
+}
+
+/* 2. Top Bar - Fixed with Scroll Transition */
+.top-bar {
+    width: 100%;
+    padding: 20px 25px;
+    display: flex;
+    justify-content: space-between; /* Keeps Back-btn left and Title right */
+    align-items: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.15); /* Glass effect */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-sizing: border-box; /* Prevents padding from breaking width */
+    border-bottom: 1px solid rgba(0, 0, 128, 0.1);
+    transition: top 0.4s cubic-bezier(0.4, 0, 0.2, 1); /* Smooth hide/show */
+}
+
+/* This class is toggled via JavaScript when scrolling */
+.nav-hidden {
+    top: -90px !important;
+}
+
+.back-btn {
+    color: navy;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 600;
+    transition: opacity 0.3s;
+}
+
+.back-btn:hover {
+    opacity: 0.7;
+}
+
+.title-right {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: navy;
+}
+
+/* 3. Main Container */
+.container {
+    width: 90%;
+    max-width: 700px;
+    margin: auto;
+    padding-top: 110px; /* Space for the fixed navbar */
+    padding-bottom: 50px;
+}
+
+/* 4. Department Box (Accordion Trigger) */
+.dept-box {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 15px;
+    cursor: pointer;
+    text-align: center;
+    color: navy;
+    transition: transform 0.2s, background 0.3s;
+    border: 1px solid rgba(0, 0, 128, 0.1);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.dept-box:hover {
+    transform: scale(1.01);
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.dept-box h3 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.tap {
+    font-size: 12px;
+    color: #555;
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* 5. Dropdown & Doctor Cards */
+.dropdown {
+    display: none; /* Controlled by JS */
+    margin-bottom: 25px;
+    animation: slideDown 0.4s ease-out;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.doctor-card {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 12px;
+    border-left: 5px solid #1d77cd;
+    color: #333;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+}
+
+.doc-name {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: navy;
+}
+
+.doc-qual {
+    font-size: 14px;
+    color: #666;
+    font-style: italic;
+    margin-bottom: 8px;
+}
+
+.doc-days, .doc-time {
+    font-size: 14px;
+    margin: 5px 0;
+    display: flex;
+    align-items: center;
+}
+
+/* Styles specifically for multiple time slots */
+.doc-time {
+    color: #1d77cd;
+    font-weight: 600;
+}
+
+/* 6. Booking Button */
+.book-btn {
+    width: 100%;
+    background: #1d77cd;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    margin-top: 15px;
+    cursor: pointer;
+    color: white;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.book-btn:hover {
+    background: navy;
+    box-shadow: 0 5px 15px rgba(29, 119, 205, 0.3);
+}

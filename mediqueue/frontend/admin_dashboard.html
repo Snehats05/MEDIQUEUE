@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>MediQueue Admin Dashboard</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f7fb;
+padding:30px;
+}
+
+h1{
+text-align:center;
+}
+
+.dept{
+background:white;
+padding:20px;
+margin-bottom:20px;
+border-radius:10px;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+.doctor{
+padding:10px;
+border-bottom:1px solid #ddd;
+}
+
+button{
+padding:6px 12px;
+margin-left:6px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-size:14px;
+}
+
+.add{background:#1d77cd;color:white}
+.edit{background:orange;color:white}
+.delete{background:red;color:white}
+
+/* FORM POPUP */
+
+.form-popup{
+display:none;
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+padding:25px;
+border-radius:10px;
+box-shadow:0 5px 20px rgba(0,0,0,0.2);
+width:320px;
+}
+
+.form-popup input{
+width:100%;
+padding:10px;
+margin:8px 0;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+.form-popup button{
+width:100%;
+margin-top:10px;
+}
+
+.form-popup label{
+font-weight:600;
+font-size:14px;
+display:block;
+margin-top:8px;
+}
+
+#days{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+margin-top:8px;
+margin-bottom:15px;
+}
+
+.day-item{
+display:flex;
+align-items:center;
+gap:6px;
+font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>MediQueue Admin Dashboard</h1>
+
+<div id="container"></div>
+
+<!-- ADD / EDIT FORM -->
+
+<div class="form-popup" id="doctorForm">
+
+<h3 id="formTitle">Add Doctor</h3>
+
+<input type="hidden" id="doctorId">
+
+<input type="text" id="name" placeholder="Doctor Name">
+
+<input type="text" id="qualification" placeholder="Qualification">
+
+<label>Consulting Days</label>
+
+<div id="days">
+<label class="day-item"><input type="checkbox" value="Mon"> Mon</label>
+<label class="day-item"><input type="checkbox" value="Tue"> Tue</label>
+<label class="day-item"><input type="checkbox" value="Wed"> Wed</label>
+<label class="day-item"><input type="checkbox" value="Thu"> Thu</label>
+<label class="day-item"><input type="checkbox" value="Fri"> Fri</label>
+<label class="day-item"><input type="checkbox" value="Sat"> Sat</label>
+</div>
+
+<label>Time Slot</label>
+<input type="text" id="time" placeholder="10:00 AM - 12:30 PM">
+
+<button onclick="saveDoctor()">Save</button>
+<button onclick="closeForm()">Cancel</button>
+
+</div>
+
+<script>
+
+let currentDept=null
+
+async function loadDepartments(){
+
+let res=await fetch("http://127.0.0.1:5055/get_departments")
+let data=await res.json()
+
+let deptRes=await fetch("http://127.0.0.1:5055/all_departments")
+let deptList=await deptRes.json()
+
+let container=document.getElementById("container")
+container.innerHTML=""
+
+deptList.forEach(d=>{
+
+let div=document.createElement("div")
+div.className="dept"
+
+div.innerHTML=`<h2>${d.name}
+<button class="add" onclick="openAddForm(${d.id})">Add Doctor</button>
+</h2>`
+
+if(data[d.name]){
+
+data[d.name].forEach(doc=>{
+
+let docDiv=document.createElement("div")
+docDiv.className="doctor"
+
+docDiv.innerHTML=`
+
+<div style="display:flex;justify-content:space-between;align-items:center">
+
+<div>
+<b>${doc.name}</b><br>
+${doc.days} | ${doc.time}
+</div>
+
+<div>
+
+<button class="add"
+onclick="openDoctorDashboard(${doc.id}, '${doc.name}', '${doc.time}')">
+Dashboard
+</button>
+
+<button class="edit"
+onclick='openEditForm(${doc.id}, ${JSON.stringify(doc.name)}, ${JSON.stringify(doc.qualification)}, ${JSON.stringify(doc.days)}, ${JSON.stringify(doc.time)})'>
+Edit
+</button>
+
+<button class="delete" onclick="deleteDoctor(${doc.id})">
+Delete
+</button>
+
+</div>
+
+</div>
+`
+
+div.appendChild(docDiv)
+
+})
+
+}
+
+container.appendChild(div)
+
+})
+
+}
+
+function openAddForm(deptId){
+
+currentDept=deptId
+
+document.getElementById("formTitle").innerText="Add Doctor"
+
+document.getElementById("doctorId").value=""
+document.getElementById("name").value=""
+document.getElementById("qualification").value=""
+document.getElementById("time").value=""
+
+document.querySelectorAll("#days input").forEach(cb=>{
+cb.checked=false
+})
+
+document.getElementById("doctorForm").style.display="block"
+
+}
+
+function openEditForm(id,name,qual,days,time){
+
+document.getElementById("formTitle").innerText="Edit Doctor"
+
+document.getElementById("doctorId").value=id
+document.getElementById("name").value=name
+document.getElementById("qualification").value=qual
+document.getElementById("time").value=time
+
+let dayList = days.split(",").map(d=>d.trim())
+
+document.querySelectorAll("#days input").forEach(cb=>{
+cb.checked = dayList.includes(cb.value)
+})
+
+document.getElementById("doctorForm").style.display="block"
+
+}
+
+function closeForm(){
+document.getElementById("doctorForm").style.display="none"
+}
+
+async function saveDoctor(){
+
+let id = document.getElementById("doctorId").value
+let name = document.getElementById("name").value.trim()
+let qualification = document.getElementById("qualification").value.trim()
+
+let checkedDays = document.querySelectorAll("#days input:checked")
+let days = Array.from(checkedDays).map(d=>d.value).join(", ")
+
+let time = document.getElementById("time").value.trim()
+
+if(!name || !qualification || !days || !time){
+alert("Please fill all fields")
+return
+}
+
+if(id===""){
+
+await fetch("http://127.0.0.1:5055/add_doctor",{
+method:"POST",
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+name:name,
+department_id:currentDept,
+qualification:qualification,
+days:days,
+time:time
+})
+})
+
+}else{
+
+await fetch(`http://127.0.0.1:5055/edit_doctor/${id}`,{
+method:"POST",
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+name:name,
+qualification:qualification,
+days:days,
+time:time
+})
+})
+
+}
+
+closeForm()
+loadDepartments()
+
+}
+
+async function deleteDoctor(id){
+
+if(confirm("Delete doctor?")){
+
+await fetch(`http://127.0.0.1:5055/delete_doctor/${id}`,{
+method:"DELETE"
+})
+
+loadDepartments()
+
+}
+
+}
+
+/* DASHBOARD REDIRECT FUNCTION */
+
+function openDoctorDashboard(id,name,time){
+
+localStorage.setItem("doctor_id",id)
+localStorage.setItem("doctor_name",name)
+localStorage.setItem("doctor_time",time)
+
+window.location.href="doctor_dashboard.html"
+
+}
+
+loadDepartments()
+
+</script>
+
+</body>
+</html>

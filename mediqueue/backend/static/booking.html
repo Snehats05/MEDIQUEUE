@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediQueue - Booking</title>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+:root{
+--primary:#1d77cd;
+--secondary:#00d2ff;
+--glass:rgba(255,255,255,0.9);
+}
+
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),url("doctor.jfif") no-repeat center center/cover fixed;
+min-height:100vh;
+display:flex;
+flex-direction:column;
+align-items:center;
+}
+
+.navbar{
+width:100%;
+height:70px;
+background:white;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:0 30px;
+position:fixed;
+top:0;
+z-index:1000;
+}
+
+.nav-title{
+font-weight:700;
+letter-spacing:2px;
+color:var(--primary);
+font-size:22px;
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+}
+
+.back-btn{
+border:2px solid var(--primary);
+color:var(--primary);
+padding:5px 20px;
+border-radius:20px;
+text-decoration:none;
+font-weight:600;
+font-size:14px;
+}
+
+.back-btn:hover{
+background:var(--primary);
+color:white;
+}
+
+.container{
+margin-top:120px;
+width:90%;
+max-width:450px;
+}
+
+.box{
+background:var(--glass);
+padding:35px;
+border-radius:25px;
+box-shadow:0 15px 35px rgba(0,0,0,0.3);
+display:none;
+}
+
+.box.active{
+display:block;
+}
+
+h2,h3{
+color:var(--primary);
+margin-top:0;
+}
+
+label{
+display:block;
+margin-top:15px;
+font-size:11px;
+font-weight:700;
+color:#666;
+text-transform:uppercase;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-top:5px;
+border-radius:10px;
+border:1px solid #ccc;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:25px;
+border:none;
+border-radius:12px;
+background:linear-gradient(135deg,var(--secondary),var(--primary));
+color:white;
+font-weight:600;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+transform:translateY(-2px);
+}
+
+.btn-secondary{
+background:#e0e0e0;
+color:#444;
+margin-top:10px;
+}
+
+.readonly-detail{
+background:#f0f4f8;
+padding:12px;
+border-radius:10px;
+font-weight:600;
+color:#333;
+border:1px solid #dce4ec;
+margin-top:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+<a href="departments.html" class="back-btn">← Cancel</a>
+<div class="nav-title">MEDIQUEUE</div>
+</div>
+
+<div class="container">
+
+<div class="box active" id="registrationForm">
+<h3>New Patient</h3>
+
+<label>Full Name</label>
+<input type="text" id="regName" placeholder="Patient Name">
+<small id="nameError" style="color:red;display:none;">Please enter your name</small>
+
+<label>Age</label>
+<input type="number" id="regAge" placeholder="Age">
+<small id="ageError" style="color:red;display:none;">Please enter age</small>
+
+<label>Phone Number</label>
+<input type="text" id="regPhone" placeholder="Phone Number">
+<small id="phoneError" style="color:red;display:none;">Please enter phone number</small>
+<small id="phoneFormatError" style="color:red;display:none;">Enter valid 10 digit phone number</small>
+
+<label>Email</label>
+<input type="email" id="regEmail" placeholder="Email">
+<small id="emailError" style="color:red;display:none;">Enter valid email</small>
+
+<button onclick="registerAndProceed()">Register & Continue</button>
+<button class="btn-secondary" onclick="showStep('step1')">Back</button>
+</div>
+
+<div class="box" id="slotSection">
+
+<h3>Schedule</h3>
+
+<label>Department</label>
+<div class="readonly-detail" id="displayDept"></div>
+
+<label>Doctor</label>
+<div class="readonly-detail" id="displayDoc"></div>
+
+<label>Select Day</label>
+<select id="daySelect">
+<option value="">Select Day</option>
+</select>
+
+<label>Available Slots</label>
+<select id="slotSelect">
+<option value="">Select Time</option>
+</select>
+
+<button onclick="reviewBooking()">Review Appointment</button>
+
+</div>
+
+<div class="box" id="confirmSection">
+
+<h3>Confirm Details</h3>
+
+<div style="background:#eef9ff;padding:15px;border-radius:15px;border-left:4px solid var(--primary);">
+
+<p><strong>Doctor:</strong> <span id="revDoc"></span></p>
+<p><strong>Dept:</strong> <span id="revDept"></span></p>
+<p><strong>Day:</strong> <span id="revDay"></span></p>
+<p><strong>Time:</strong> <span id="revSlot"></span></p>
+
+</div>
+
+<button onclick="finalize()">Confirm & Get Token</button>
+<button class="btn-secondary" onclick="showStep('slotSection')">Change Slot</button>
+
+</div>
+
+</div>
+
+<script>
+
+let selectedDoctorId=null;
+let selectedDept="";
+let selectedDoctor="";
+
+function showStep(id){
+document.querySelectorAll('.box').forEach(b=>b.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function verifyAndProceed(){
+
+let email = document.getElementById("regEmail").value.trim();
+const selection=JSON.parse(localStorage.getItem("selectedDeptBooking"));
+
+if(!selection){
+alert("No doctor selected");
+window.location.href="departments.html";
+return;
+}
+
+selectedDept=selection.department;
+selectedDoctor=selection.doctor;
+
+document.getElementById("displayDept").innerText=selectedDept;
+document.getElementById("displayDoc").innerText=selectedDoctor;
+
+loadDoctorSchedule(selectedDoctor);
+
+showStep('slotSection');
+}
+
+function loadDoctorSchedule(doctor){
+
+fetch("http://localhost:5055/get_departments")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+let doc=null;
+
+for(const dept in data){
+
+const doctors=data[dept];
+
+const found=doctors.find(d=>d.name===doctor);
+
+if(found){
+doc=found;
+break;
+}
+
+}
+
+if(!doc){
+alert("Doctor not found");
+return;
+}
+
+selectedDoctorId=doc.id;
+
+const days=doc.days.split(",");
+const slots=doc.time.split(",");
+
+const daySelect=document.getElementById("daySelect");
+const slotSelect=document.getElementById("slotSelect");
+
+daySelect.innerHTML='<option value="">Select Day</option>';
+slotSelect.innerHTML='<option value="">Select Time</option>';
+
+days.forEach(day=>{
+daySelect.innerHTML+=`<option value="${day.trim()}">${day.trim()}</option>`;
+});
+
+daySelect.onchange=function(){
+
+slotSelect.innerHTML='<option value="">Select Time</option>';
+
+slots.forEach(slot=>{
+slotSelect.innerHTML+=`<option value="${slot.trim()}">${slot.trim()}</option>`;
+});
+
+};
+
+});
+
+}
+
+function reviewBooking(){
+
+    const day = document.getElementById("daySelect").value;
+    const slot = document.getElementById("slotSelect").value;
+
+    const email = document.getElementById("regEmail").value.trim(); // ✅ keep only this
+
+    if(!day || !slot){
+        alert("Please select day and time");
+        return;
+    }
+
+    let emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if(email === "" || !emailRegex.test(email)){
+        document.getElementById("emailError").style.display="block";
+        return;
+    }
+
+    document.getElementById("revDept").innerText = selectedDept;
+    document.getElementById("revDoc").innerText = selectedDoctor;
+    document.getElementById("revDay").innerText = day;
+    document.getElementById("revSlot").innerText = slot;
+
+    showStep("confirmSection");
+}
+
+
+function finalize(){
+
+const patientName = document.getElementById("regName").value || "Patient";
+const day = document.getElementById("revDay").innerText;
+const slot = document.getElementById("revSlot").innerText;
+const email = document.getElementById("regEmail").value;
+
+fetch("http://127.0.0.1:5055/book_appointment", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+        user_id: 1,
+        doctor_id: selectedDoctorId,
+        patient_name: patientName,
+        date: day,
+        time: slot,
+        email: email
+    })
+})
+.then(res => res.json())
+.then(data => {
+
+    console.log("SERVER RESPONSE:", data);
+// Inside finalize() in booking.html
+
+if(data.status === "success"){
+
+    localStorage.setItem("appointment_id", data.appointment_id);
+    localStorage.setItem("token", data.token);
+
+    // ✅ SAVE TO HISTORY (THIS IS THE FIX)
+    let history = JSON.parse(localStorage.getItem("appointmentHistory")) || [];
+
+    history.push({
+        doctor: selectedDoctor,
+        department: selectedDept,
+        date: day,
+        time: slot,
+        token: data.token
+    });
+
+    localStorage.setItem("appointmentHistory", JSON.stringify(history));
+
+    // ✅ Redirect
+    window.location.href = `http://127.0.0.1:5055/status?id=${data.appointment_id}`;
+}
+
+    else {
+        alert("Booking failed");
+    }
+});
+}
+
+
+
+function registerAndProceed(){
+
+let name = document.getElementById("regName").value.trim();
+let age = document.getElementById("regAge").value.trim();
+let phone = document.getElementById("regPhone").value.trim();
+
+let valid = true;
+
+// reset errors
+document.getElementById("nameError").style.display="none";
+document.getElementById("ageError").style.display="none";
+document.getElementById("phoneError").style.display="none";
+document.getElementById("phoneFormatError").style.display="none";
+
+if(name===""){
+document.getElementById("nameError").style.display="block";
+valid=false;
+}
+
+if(age===""){
+document.getElementById("ageError").style.display="block";
+valid=false;
+}
+
+if(phone===""){
+document.getElementById("phoneError").style.display="block";
+valid=false;
+}else{
+let phoneRegex=/^[0-9]{10}$/;
+if(!phoneRegex.test(phone)){
+document.getElementById("phoneFormatError").style.display="block";
+valid=false;
+}
+}
+
+if(!valid) return;
+
+// ✅ FIX: check selection exists
+const selection = JSON.parse(localStorage.getItem("selectedDeptBooking"));
+
+if(!selection){
+    alert("Please select doctor from previous page");
+    window.location.href = "departments.html";
+    return;
+}
+
+selectedDept = selection.department;
+selectedDoctor = selection.doctor;
+
+document.getElementById("displayDept").innerText = selectedDept;
+document.getElementById("displayDoc").innerText = selectedDoctor;
+
+loadDoctorSchedule(selectedDoctor);
+
+showStep("slotSection");
+}
+</script>
+
+</body>
+</html>

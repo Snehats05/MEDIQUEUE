@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediQueue | Access</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #0f172a;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* Ambient background glow to match index page */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: #1d77cd;
+            filter: blur(150px);
+            border-radius: 50%;
+            bottom: -50px;
+            right: -50px;
+            opacity: 0.2;
+        }
+
+        .login-container {
+            position: relative;
+            width: 400px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        h2 {
+            font-weight: 600;
+            font-size: 28px;
+            margin-bottom: 30px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .input-box {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-box input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            outline: none;
+            color: white;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .input-box input:focus {
+            border-color: #1d77cd;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 10px rgba(29, 119, 205, 0.2);
+        }
+
+        /* Floating Label Effect */
+        .input-box label {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .input-box input:focus ~ label,
+        .input-box input:not(:placeholder-shown) ~ label {
+            top: -12px;
+            left: 10px;
+            font-size: 12px;
+            color: #1d77cd;
+        }
+
+        /* Password Eye Styling */
+        .password-box {
+            display: flex;
+            align-items: center;
+        }
+
+        .eye {
+            position: absolute;
+            right: 15px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        .eye:hover {
+            color: #1d77cd;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1d77cd, #00d2ff);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 10px 20px rgba(29, 119, 205, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(29, 119, 205, 0.4);
+        }
+
+        .switch-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .switch {
+            color: #1d77cd;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .switch:hover {
+            text-decoration: underline;
+            color: #00d2ff;
+        }
+
+        /* Animation for form switching */
+        .fade-in {
+            animation: fadeInEffect 0.5s ease-in;
+        }
+
+        @keyframes fadeInEffect {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <h2 id="form-title">Login</h2>
+
+    <form id="loginForm" class="fade-in">
+        <div class="input-box">
+            <input type="email" name="email" placeholder=" " required>
+            <label>Email Address</label>
+        </div>
+        <div class="input-box password-box">
+            <input type="password" name="password" placeholder=" " id="passwordLogin" required>
+            <label>Password</label>
+            <span class="eye" onclick="togglePassword('passwordLogin')">👁️</span>
+        </div>
+        <button type="submit" class="btn">Sign In</button>
+        <p class="switch-text">
+            New here? <span class="switch" onclick="showSignup()">Create an account</span>
+        </p>
+    </form>
+
+    <form id="signupForm" style="display:none;" class="fade-in">
+        <div class="input-box">
+            <input type="text" name="name" placeholder=" " required>
+            <label>Full Name</label>
+        </div>
+        <div class="input-box">
+            <input type="email" name="email" placeholder=" " required>
+            <label>Email Address</label>
+        </div>
+        <div class="input-box">
+            <input type="text" name="phone" placeholder=" " required>
+            <label>Phone Number</label>
+        </div>
+        <div class="input-box password-box">
+            <input type="password" name="password" placeholder=" " id="passwordSignup" required>
+            <label>Password</label>
+            <span class="eye" onclick="togglePassword('passwordSignup')">👁️</span>
+        </div>
+        <button type="submit" class="btn">Register</button>
+        <p class="switch-text">
+            Already a member? <span class="switch" onclick="showLogin()">Login here</span>
+        </p>
+    </form>
+</div>
+
+<script>
+    function showSignup() {
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("signupForm").style.display = "block";
+        document.getElementById("form-title").innerText = "Sign Up";
+    }
+
+    function showLogin() {
+        document.getElementById("signupForm").style.display = "none";
+        document.getElementById("loginForm").style.display = "block";
+        document.getElementById("form-title").innerText = "Login";
+    }
+
+    function togglePassword(id) {
+        let field = document.getElementById(id);
+        const eye = field.nextElementSibling.nextElementSibling; // Adjusting for labels
+        field.type = field.type === "password" ? "text" : "password";
+    }
+
+    /* Keep your existing Fetch logic here */
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = e.target.email.value;
+        const password = e.target.password.value;
+
+        try {
+           // Change line 173
+                const res = await fetch("http://127.0.0.1:5055/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json();
+            if (data.status === "success") {
+                localStorage.setItem("user", JSON.stringify(data.user));
+                window.location.href = "/static/dashboard.html"; 
+            } else {
+                alert(data.message);
+            }
+        } catch (err) {
+            alert("Server error. Try again later.");
+        }
+    });
+
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = e.target.name.value;
+        const email = e.target.email.value;
+        const phone = e.target.phone.value;
+        const password = e.target.password.value;
+
+        try {
+            // Change line 198
+                const res = await fetch("http://127.0.0.1:5055/signup", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, email, phone, password })
+            });
+
+            const data = await res.json();
+            if (data.status === "success") {
+                alert("Signup successful! Please login.");
+                showLogin();
+            } else {
+                alert(data.message);
+            }
+        } catch (err) {
+            alert("Server error. Try again later.");
+        }
+    });
+</script>
+</body>
+</html>

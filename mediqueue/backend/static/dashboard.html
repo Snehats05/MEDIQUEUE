@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | MediQueue</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 1. Core Styles & Background */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #eef2ff; /* Light Navy Blue Background */
+            min-height: 100vh;
+            color: #000080; /* Primary Navy Blue */
+            overflow-x: hidden;
+        }
+
+        /* 2. Professional Navbar (Retained Scroll Logic) */
+        .navbar {
+            width: 100%;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-bottom: 2px solid #dbeafe;
+            transition: top 0.4s ease;
+        }
+
+        .nav-logo {
+            font-weight: 800;
+            font-size: 22px;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #000080, #1d77cd);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logout-btn {
+            color: #94a3b8;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 8px 22px;
+            border: 1.5px solid #dbeafe;
+            border-radius: 50px;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            color: #ef4444;
+            border-color: #fecaca;
+            background: #fff1f2;
+        }
+
+        /* 3. Dashboard Content Layout */
+        .dashboard-container {
+            max-width: 1100px;
+            margin: 120px auto 50px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-section {
+            margin-bottom: 45px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .welcome-section h1 {
+            font-size: clamp(28px, 5vw, 34px);
+            font-weight: 700;
+            color: #000080;
+        }
+
+        .welcome-section p {
+            color: #64748b;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        /* 4. Action Cards (Grid) - Updated Hierarchy */
+        .center-boxes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .big-box {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 24px;
+            padding: 45px 35px; /* Added more breathing room */
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 128, 0.02);
+        }
+
+        .big-box:hover {
+            transform: translateY(-10px);
+            border-color: #000080;
+            box-shadow: 0 20px 40px rgba(0, 0, 128, 0.08);
+        }
+
+        /* Highlighted Main Heading */
+        .big-box h3 {
+            font-size: 22px;
+            font-weight: 800; /* Extra Bold */
+            margin-bottom: 10px;
+            color: #000080;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Reduced Subheading */
+        .big-box p {
+            font-size: 13px; /* Smaller font */
+            color: #94a3b8; /* Lighter intensity */
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* 5. Info Section */
+        .info-section {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            border: 2px dashed #dbeafe;
+            text-align: center;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .info-section h2 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: #000080;
+            font-weight: 700;
+        }
+
+        .info-section p {
+            color: #64748b;
+            max-width: 750px;
+            margin: 0 auto;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        /* 6. Functional UI Elements */
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: #000080;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            font-size: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,128,0.2);
+            z-index: 1001;
+            transition: 0.3s;
+        }
+
+        .show-btn { display: block; animation: zoomIn 0.3s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            .center-boxes { grid-template-columns: 1fr; }
+            .dashboard-container { margin-top: 100px; }
+            .welcome-section { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="navbar">
+        <div class="nav-logo">MEDIQUEUE</div>
+        <a href="login.html" class="logout-btn" onclick="logout()">Logout</a>
+    </nav>
+
+    <div class="dashboard-container">
+        
+        <div class="welcome-section">
+            <h1 id="welcomeGreeting">Welcome!</h1>
+            <p id="currentDate"></p>
+        </div>
+
+        <div class="center-boxes">
+            <div class="big-box" onclick="window.location.href='departments.html'">
+                <h3>Book Appointment</h3>
+                <p>Select specialized departments and book your preferred doctor.</p>
+            </div>
+
+            <div class="big-box" onclick="goToLiveStatus()">
+    <h3>Live Queue Status</h3>
+    <p>Track your token position and estimated waiting time live.</p>
+</div>
+
+            <div class="big-box" onclick="window.location.href='/records'">
+                <h3>My Records</h3>
+                <p>Access your medical history and digital prescriptions securely.</p>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2>About MediQueue</h2>
+            <p>Smart healthcare management designed to save your time. We bridge the gap between patients and doctors with real-time digital queueing and seamless scheduling.</p>
+        </div>
+    </div>
+
+    <button id="scrollTopBtn" class="scroll-top-btn" onclick="scrollToTop()">↑</button>
+
+    <script>
+        // 1. Dynamic Greeting & Date Logic (Preserved)
+        function updateDashboard() {
+            const userStr = localStorage.getItem("user") || localStorage.getItem("userData");
+            const user = userStr ? JSON.parse(userStr) : null;
+            const name = user ? user.name : "Valued User";
+            
+            const hours = new Date().getHours();
+            let greeting = "Good Evening";
+            if (hours < 12) greeting = "Good Morning";
+            else if (hours < 17) greeting = "Good Afternoon";
+
+            document.getElementById("welcomeGreeting").innerText = `${greeting}, ${name}!`;
+            
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById("currentDate").innerText = new Date().toLocaleDateString(undefined, options);
+        }
+
+        // 2. Navbar & Scroll Logic (Preserved)
+        let lastScrollTop = 0;
+        const navbar = document.getElementById('navbar');
+        const scrollTopBtn = document.getElementById("scrollTopBtn");
+
+        window.onscroll = function() {
+            let currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+
+            // Hide/Show Navbar Logic
+            if (currentScroll > lastScrollTop && currentScroll > 80) {
+                navbar.style.top = "-80px"; 
+            } else {
+                navbar.style.top = "0";
+            }
+
+            // Show/Hide Scroll Button Logic
+            if (currentScroll > 300) {
+                scrollTopBtn.classList.add("show-btn");
+            } else {
+                scrollTopBtn.classList.remove("show-btn");
+            }
+            lastScrollTop = currentScroll <= 0 ? 0 : currentScroll;
+        };
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 3. Logout Logic (Preserved)
+        function logout() {
+            localStorage.clear();
+            window.location.href = "login.html";
+        }
+        function goToLiveStatus() {
+    // Get the last appointment ID saved during booking
+    const lastBookingId = localStorage.getItem("last_appointment_id");
+
+    if (lastBookingId) {
+        window.location.href = `status.html?id=${lastBookingId}`;
+    } else {
+        alert("You don't have any active appointments. Please book one first!");
+       window.location.href = "/static/departments.html"; 
+    }
+}
+
+        // Initialize on load
+        window.onload = updateDashboard;
+    </script>
+</body>
+</html>

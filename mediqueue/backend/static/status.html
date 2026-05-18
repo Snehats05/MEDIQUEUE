@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MediQueue - Live Status</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), #1d77cd;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .status-card {
+            width: 90%;
+            max-width: 430px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 30px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            transition: all .5s ease;
+        }
+
+        .status-card.active-turn {
+            background: rgba(0, 255, 136, 0.2);
+            border: 2px solid #00ff88;
+        }
+
+        .token-circle {
+            width: 140px;
+            height: 140px;
+            margin: 15px auto;
+            border-radius: 50%;
+            border: 5px solid #00d2ff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 210, 255, 0.1);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 210, 255, .7); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 210, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 210, 255, 0); }
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 12px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-box.full { grid-column: span 2; }
+
+        .label {
+            font-size: 11px;
+            opacity: .7;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .value {
+            font-size: 16px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<audio id="notificationSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+<div class="status-card" id="statusCard">
+    <h2 style="margin-top:0">Live Queue Status</h2>
+
+    <div class="token-circle">
+        <span style="font-size:12px;">Your Token</span>
+        <span style="font-size:48px;font-weight:bold;" id="yourTokenVal">--</span>
+    </div>
+
+    <div class="status-grid">
+        <div class="info-box full">
+            <div class="label">Now Inside Cabin</div>
+            <div class="value" id="currentCalling" style="color:#00ff88;font-size:20px;">--</div>
+        </div>
+
+        <div class="info-box">
+            <div class="label">Tokens Ahead</div>
+            <div class="value" id="pendingVal">--</div>
+        </div>
+
+        <div class="info-box">
+            <div class="label">Estimated Wait</div>
+            <div class="value" id="waitVal">-- mins</div>
+        </div>
+        
+
+        <div class="info-box full">
+            <div class="label">Consulting Doctor</div>
+            <div class="value" id="doctorVal">--</div>
+        </div>
+        <div class="info-box full" id="patientStatusBox" style="transition: all 0.3s ease;">
+    <div class="label">Your Consultation Status</div>
+    <div class="value" id="patientStatusVal">Waiting in Queue</div>
+</div>
+
+        <div class="info-box full">
+            <div class="label">Consultation Status of doctor</div>
+            <div class="value" id="consultStatus">Waiting for Doctor</div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+    // 1. Get ID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const booking_id = urlParams.get("id");
+    
+    // 2. Initialize Variables
+    const socket = io("http://localhost:5055");
+    const CONSULTATION_TIME = 10; 
+    let myToken = null;
+    let doctor_id = null;
+    let date = null;
+    let hasAlerted = false;
+    let appointment_id = null;
+    let queue = { current: 0, waiting: [] };
+
+    // 3. Safety Check
+    if (!booking_id) {
+        alert("Invalid booking. Redirecting...");
+        window.location.href = "departments.html";
+    }
+
+    function loadBooking() {
+        fetch(`http://localhost:5055/booking_details/${booking_id}`)
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === "error") { console.error("Booking not found"); return; }
+                myToken = parseInt(data.token);
+                doctor_id = data.doctor_id;
+                date = data.day;
+                window.currentSlot = data.slot;
+                appointment_id = booking_id;
+
+                document.getElementById("yourTokenVal").innerText = myToken;
+                document.getElementById("doctorVal").innerText = data.doctor;
+                
+                loadQueue();
+                checkConsultation();
+                checkTokenStatus();
+            }).catch(err => console.error("Server connection failed"));
+    }
+
+    function checkTokenStatus() {
+        if (!appointment_id) return;
+        fetch(`http://localhost:5055/token_status/${appointment_id}`)
+            .then(res => res.json())
+            .then(data => {
+                const statusBox = document.getElementById("patientStatusBox");
+                const statusVal = document.getElementById("patientStatusVal");
+                if (data.status === "Completed") {
+                    statusVal.innerHTML = "Completed ✅";
+                    statusBox.style.background = "rgba(0, 255, 136, 0.2)";
+                    document.getElementById("consultStatus").innerText = "Visit Finished";
+                } else if (data.status === "Absent") {
+                    statusVal.innerHTML = "Marked Absent ❌";
+                    statusBox.style.background = "rgba(255, 77, 73, 0.2)";
+                    document.getElementById("consultStatus").innerText = "Token Skipped";
+                } else if (data.status === "Calling") {
+                    statusVal.innerHTML = "Currently Inside 🏥";
+                    statusBox.style.background = "rgba(0, 210, 255, 0.2)";
+                }
+            });
+    }
+
+    function refreshStatus() {
+        const statusLabel = document.getElementById("consultStatus").innerText;
+        if (statusLabel.includes("Finished") || statusLabel.includes("Absent") || statusLabel.includes("Completed")) return;
+
+        let currentCallingToken = parseInt(queue.current) || 0;
+        let waitingList = queue.waiting || []; 
+        let tokensAhead = waitingList.filter(t => t < myToken).length;
+        let estimatedTime = tokensAhead * CONSULTATION_TIME;
+
+        document.getElementById("pendingVal").innerText = tokensAhead;
+        document.getElementById("waitVal").innerText = estimatedTime + " mins";
+
+        if (currentCallingToken === myToken) {
+            document.getElementById("consultStatus").innerText = "Your Turn Now";
+            document.getElementById("patientStatusVal").innerHTML = "Inside Cabin Now ⭐";
+            document.getElementById("statusCard").classList.add("active-turn");
+            document.getElementById("currentCalling").innerText = "YOUR TURN NOW!";
+            if (!hasAlerted) {
+                document.getElementById("notificationSound").play().catch(() => {});
+                alert("It is your turn! Please proceed to the doctor's cabin.");
+                hasAlerted = true;
+            }
+        } else {
+            document.getElementById("statusCard").classList.remove("active-turn");
+            hasAlerted = false;
+            document.getElementById("currentCalling").innerText = currentCallingToken > 0 ? "Token #" + currentCallingToken : "Waiting for Doctor";
+        }
+    }
+
+    function loadQueue() {
+        if (!doctor_id || !date || !window.currentSlot) return;
+        fetch(`http://localhost:5055/queue_status/${doctor_id}/${date}?slot=${window.currentSlot}`)
+            .then(res => res.json())
+            .then(data => {
+                queue.current = data.current;
+                queue.waiting = data.waiting || [];
+                refreshStatus();
+            });
+    }
+
+    function checkConsultation() {
+        if (!doctor_id || !date || !window.currentSlot) return;
+        fetch(`http://localhost:5055/check_consultation/${doctor_id}/${date}/${window.currentSlot}`)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("consultStatus").innerText = data.status === "started" ? "Consultation Started" : "Waiting for Doctor";
+            });
+    }
+
+    setInterval(loadQueue, 5000);
+    setInterval(checkConsultation, 5000);
+    setInterval(checkTokenStatus, 5000);
+    loadBooking();
+</script>
+
+</body>
+</html>

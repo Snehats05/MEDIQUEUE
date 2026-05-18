@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MediQueue - My Records</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background:  radial-gradient(circle at center, #091222 0%, #070e31 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            margin: 80px auto;
+        }
+
+        .header {
+    position: fixed;
+    top: 0; 
+    width: 100%;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center; /* center content */
+    z-index: 100;
+}
+
+.header h2 {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.back-btn {
+    position: absolute;
+    left: 15px;
+    color: white;
+    font-weight: 500;
+    text-decoration: none;
+    opacity: 0.8;
+}
+
+.back-btn:hover {
+    opacity: 1;
+}
+        .history-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .details h4 { margin: 0; color: #00d2ff; font-size: 18px; }
+        .details p { margin: 5px 0; font-size: 13px; opacity: 0.8; }
+
+        .token-info {
+            text-align: center;
+            background: rgba(0, 210, 255, 0.2);
+            padding: 10px;
+            border-radius: 12px;
+            min-width: 60px;
+        }
+
+        .token-num { display: block; font-size: 24px; font-weight: bold; }
+        .token-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .no-data { text-align: center; margin-top: 100px; opacity: 0.6; }
+    
+    .clear-btn {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(45deg, #ff4d4d, #ff0000);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.clear-btn:hover {
+    transform: scale(1.05);
+}
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <a href="http://127.0.0.1:5055/dashboard" class="back-btn">← Back</a>
+    <h2 style="margin:0; font-size: 1.2rem;">Appointment History</h2>
+</div>
+
+<div class="container">
+    <button onclick="clearHistory()" class="clear-btn">Clear History</button>
+
+    <div id="historyContainer"></div>
+</div>
+
+<script>
+async function displayHistory() {
+
+    const user = JSON.parse(localStorage.getItem("user"));
+    const container = document.getElementById("historyContainer");
+
+    if (!user) {
+    document.querySelector(".clear-btn").style.display = "none"; // ✅ add this
+
+    container.innerHTML = `<div class="no-data">
+        <h3>Please login</h3>
+    </div>`;
+    return;
+}
+
+    try {
+        const res = await fetch(`http://127.0.0.1:5055/user_appointments/${user.id}`);
+        const history = await res.json();
+
+        if (history.length === 0) {
+            container.innerHTML = `<div class="no-data">
+                <h3>No records found</h3>
+            </div>`;
+            return;
+        }
+
+        container.innerHTML = "";
+
+        history.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "history-card";
+
+            card.innerHTML = `
+                <div class="details">
+                    <h4>${item.doctor}</h4>
+                    <p><strong>Dept:</strong> ${item.department}</p>
+                    <p><strong>Date:</strong> ${item.date} | <strong>Time:</strong> ${item.time}</p>
+                    <p><strong>Status:</strong> ${item.status}</p>
+                </div>
+                <div class="token-info">
+                    <span class="token-label">Token</span>
+                    <span class="token-num">${item.token_no}</span>
+                </div>
+            `;
+
+            container.appendChild(card);
+        });
+
+    } catch (err) {
+        container.innerHTML = `<div class="no-data">
+            <h3>Error loading data</h3>
+        </div>`;
+    }
+}
+
+window.onload = displayHistory;
+async function clearHistory() {
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    if (!user) return;
+
+    if (!confirm("Are you sure you want to clear all history?")) return;
+
+    try {
+        await fetch(`http://127.0.0.1:5055/clear_history/${user.id}`, {
+            method: "DELETE"
+        });
+
+        document.getElementById("historyContainer").innerHTML = `
+            <div class="no-data">
+                <h3>History cleared</h3>
+            </div>
+        `;
+    } catch (err) {
+        alert("Failed to clear history");
+    }
+}
+</script>
+
+</body>
+</html>
